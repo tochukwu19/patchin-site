@@ -7,10 +7,12 @@
 <meta name="theme-color" content="#fff">
 <title>Patchin: your local code, on the real site</title>
 <meta name="description" content="Your local JavaScript and CSS, running on the live site. Only you can see it. For Webflow, Squarespace and other sites you can't run on your machine.">
+<link rel="canonical" href="https://patchin.tochukwu.dev/">
 <meta property="og:type" content="website">
+<meta property="og:url" content="https://patchin.tochukwu.dev/">
 <meta property="og:title" content="Patchin: nobody saw that">
 <meta property="og:description" content="Your local JS and CSS, running on the live site. Only you can see it.">
-<meta property="og:image" content="https://patchin.pages.dev/share.png">
+<meta property="og:image" content="https://patchin.tochukwu.dev/share.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="The words The client saw that, with a crooked black patch over The client, so it reads: Nobody saw that.">
@@ -21,9 +23,256 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Albert+Sans:wght@400..700&family=M+PLUS+1+Code:wght@400&family=Mona+Sans:wdth,wght@75..125,800&family=Old+Standard+TT&display=swap">
-<link rel="stylesheet" href="style.css">
+<!-- The styles and the script live in this file on purpose. A host can go on serving an older style.css beside a
+     newer page for a while after an upload; one file can't disagree with itself. -->
+<style>
+/* The white page is theirs, set in Old Standard. A black patch is your code, set in Mona Sans:
+   it covers what was there, and never sits quite straight. Black is used for nothing else. */
+:root {
+  color-scheme: only light;
+  --edge: clamp(1rem, 2.6vw, 2.5rem);
+  --out: cubic-bezier(.23, 1, .32, 1);
+  /* A picture slipping off one nail: it falls, goes a little too far, and comes back once. */
+  --drop: linear(0, .026 4%, .096 8%, .311 16%, .56 24%, .789 32%, .967 40%, 1.082 48%, 1.137 56%, 1.144 62%, 1.118 70%, 1.074 78%, 1.033 86%, 1.006 94%, 1);
+}
+* { box-sizing: border-box; margin: 0 }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100% }
+body { background: #fff; color: #000; font: 400 1.125rem/1.45 'Albert Sans', system-ui, sans-serif }
+main { overflow-x: clip }
+::selection { background: #000; color: #fff }
+:focus-visible { outline: 2px solid; outline-offset: 4px }
+
+a { color: inherit; text-decoration: none; text-underline-offset: .25em }
+@media (hover: hover) and (pointer: fine) { a:hover { text-decoration: underline } }
+code { font: 400 1em/1.5 'M PLUS 1 Code', ui-monospace, monospace; letter-spacing: -.02em }
+
+h1, h2, ol { font-family: 'Old Standard TT', 'Times New Roman', serif; font-weight: 400; font-size-adjust: from-font; letter-spacing: -.045em; line-height: .96 }
+h2 { font-size: clamp(3.25rem, 11.5vw, 10rem); text-wrap: balance }
+#nobody > span, #see > span { display: block; width: max-content }
+.under { position: relative }
+
+.patch {
+  position: absolute; display: flex; align-items: center; background: #000; color: #fff;
+  font-family: 'Mona Sans', 'Arial Black', sans-serif; font-weight: 800; font-stretch: 125%;
+  letter-spacing: -.02em; font-variant-ligatures: none; line-height: 1; white-space: nowrap; rotate: var(--tilt); scale: 1; translate: 0
+}
+.patch b { font-weight: inherit }
+.play #nobody:not(.on) .patch, .play #see:not(.on) .patch, .play #pieces:not(.on) .patch { visibility: hidden }
+
+/* What can fall off its nail */
+.tips { rotate: 0deg }
+@media (prefers-reduced-motion: no-preference) {
+  .tips { transition: rotate .66s var(--drop) }
+  .tips.righted { transition: rotate .2s var(--out) }
+}
+
+/* The opening */
+.opening { position: relative; overflow: clip }
+.site { min-height: 100svh; display: flex; flex-direction: column; translate: 0; transform-origin: var(--edge) 1.9rem }
+header { display: flex; justify-content: space-between; padding: 1.125rem var(--edge); font-weight: 600; font-size: 1.0625rem }
+nav, footer { display: flex; gap: 1.5rem }
+h1 { margin-block: auto; padding: 0 var(--edge); font-size: min(calc((100vw - 2 * var(--edge)) / 4.12), 31.5svh); line-height: 1.15 }
+h1 .patch { --tilt: -3deg; left: -.08em; top: .35em; height: .97em; width: calc(100% + .2em); justify-content: center; padding-bottom: .14em; letter-spacing: 0 }
+.foot { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 1rem 3rem; padding: 0 var(--edge) 1.5rem }
+.foot p { font-size: clamp(1.25rem, 2.2vw, 1.75rem); line-height: 1.25; max-width: 15.75em; text-wrap: balance }
+
+.get { display: grid; grid-template-columns: auto 1fr; justify-items: start; align-items: center; column-gap: 1em; font-size: clamp(1.0625rem, 1.5vw, 1.25rem); white-space: nowrap }
+/* "Copied" takes the button's own place, so nothing moves */
+.get :is(button, span) { grid-area: 1 / 2 }
+.get span { font-weight: 600; pointer-events: none }
+.get button:has(+ span:not(:empty)) { color: transparent; outline-color: #000 }
+button {
+  font: 600 1em/1.5 'Albert Sans', system-ui, sans-serif; color: inherit; background: none; border: 0; padding: .4em 0; min-width: 24px;
+  cursor: pointer; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .25em; touch-action: manipulation; transition: scale .14s var(--out)
+}
+button:active { scale: .96 }
+@media (hover: hover) and (pointer: fine) { button:hover { text-decoration-thickness: 2px } }
+
+html:not(.play) :is([data-copy], #break) { pointer-events: none; text-decoration: none }
+html:not(.play) [data-copy] { display: none }
+
+/* The one bad line of CSS */
+.line {
+  position: absolute; left: var(--edge); bottom: 6.25rem; display: none; gap: 1.5em; align-items: baseline;
+  background: #000; color: #fff; padding: .55em .85em; font-size: clamp(1rem, 1.5vw, 1.25rem); white-space: nowrap
+}
+.line b { font-weight: 400; box-shadow: 0 .18em 0 -.06em #fff }
+.line span { display: grid }
+.line i { grid-area: 1 / 1; font-style: normal; font-weight: 600 }
+.line i:last-child, .line.saved i:first-child { visibility: hidden }
+.line.saved i:last-child { visibility: visible }
+@media (prefers-reduced-motion: no-preference) { .play .line { display: flex } }
+.play .line.gone { display: none }
+
+/* Save. Publish. Refresh. Pray. */
+section { padding: 30svh var(--edge) 0; overflow-x: clip }
+section p { font-size: clamp(1.125rem, 1.7vw, 1.375rem); text-wrap: balance }
+#see { font-size: min(18.5vw, 21svh) }
+#see .patch { --tilt: -3deg; left: calc(var(--edge) * -1 - 3vw); top: .06em; height: 2.94em; width: 106vw; padding-left: calc(var(--edge) + 3vw); font-stretch: 75% }
+#see .patch b { font-size: 2.4em; line-height: .84; padding-bottom: .06em }
+.pray p { margin-top: clamp(2.5rem, 7vw, 5rem) }
+
+/* Take one piece out. Put yours in. */
+.swap p { margin-top: clamp(2.5rem, 6vw, 4.5rem) }
+.swap p + p { margin-top: clamp(2rem, 4vw, 3rem) }
+.swap code { display: block; font-size: clamp(1.1875rem, 3vw, 2.25rem); line-height: 1.35 }
+ol { list-style: none; counter-reset: n; padding: 0; margin-top: clamp(1.5rem, 4vw, 3rem); font-size: clamp(2.375rem, 8.4vw, 7rem); line-height: 1.14; letter-spacing: -.035em }
+li { position: relative; counter-increment: n; white-space: nowrap }
+li::before { content: counter(n); display: inline-block; width: 1.05em }
+li > span { display: inline-block; translate: 0 }
+li .patch { --tilt: -1deg; left: calc(var(--edge) * -1 - 3vw); width: 106vw; padding-left: calc(var(--edge) + 3vw); top: -.03em; height: 1.2em; letter-spacing: 0 }
+li .patch::before { content: counter(n); width: 1.05em }
+li .patch b { font-size: .8em; font-stretch: 110% }
+.play #pieces.on li > span { visibility: hidden }
+
+/* What it won't do, and the way in */
+.limits h2:not(:first-child) { margin-top: clamp(3.5rem, 9vw, 7.5rem) }
+.limits p { margin-top: clamp(.75rem, 2vw, 1.5rem) }
+.last { transform-origin: var(--edge) 31svh }
+#break { display: inline-block; font: inherit; letter-spacing: inherit; line-height: inherit; padding: 0; text-decoration-thickness: .035em; text-underline-offset: .12em }
+@media (hover: hover) and (pointer: fine) { #break:hover { text-decoration-thickness: .06em } }
+.end .get { margin-top: clamp(2rem, 5vw, 4rem); font-size: clamp(1.1875rem, 3vw, 2.25rem) }
+.end p { margin-top: .5rem }
+footer { padding: 26svh var(--edge) 1.5rem; font-weight: 600 }
+
+@media (max-width: 49.99rem) { .foot { flex-direction: column-reverse; align-items: start } .line { bottom: 11rem } }
+@media (max-height: 30rem) { h1 { font-size: min(calc((100vw - 2 * var(--edge)) / 4.12), 28svh) } .line { left: auto; right: var(--edge); bottom: auto; top: calc(100svh - 4rem) } }
+@media (max-height: 30rem) and (min-width: 50rem) { .line { top: calc(100svh - 9rem) } }
+</style>
 <script>document.documentElement.className = 'play'</script>
-<script src="site.js" type="module" onerror="document.documentElement.className = ''"></script>
+<script type="module">
+// The page works without any of this: the HTML is already the finished page. With it, each black patch
+// waits until you've had time to read what it covers.
+const $ = (s) => document.querySelector(s);
+const still = matchMedia('(prefers-reduced-motion: reduce)');
+const site = $('.site'), line = $('.line'), nobody = $('#nobody'), see = $('#see'), pieces = $('#pieces');
+const OUT = 'cubic-bezier(.23, 1, .32, 1)', INOUT = 'cubic-bezier(.77, 0, .175, 1)';
+
+// Counts only the time the tab is being looked at.
+const wait = (ms) => new Promise((done) => {
+  let left = ms, from = 0, timer;
+  const go = () => { from = performance.now(); timer = setTimeout(end, left); };
+  const end = () => { document.removeEventListener('visibilitychange', flip); done(); };
+  const flip = () => { if (document.hidden) { clearTimeout(timer); left -= performance.now() - from; } else go(); };
+  document.addEventListener('visibilitychange', flip);
+  if (!document.hidden) go();
+});
+
+// ---- A patch's word fills its patch ----------------------------------------------------------------
+
+// As tall as asked, then squeezed on the font's own width axis until it fits; smaller only if that isn't enough.
+function fill(patch, tall, room) {
+  const word = patch.firstElementChild, wide = (v) => { patch.style.fontStretch = `${v}%`; return word.offsetWidth; };
+  word.style.fontSize = `${tall}px`;
+  if (wide(125) <= room) return;
+  const least = wide(75);
+  if (least > room) { word.style.fontSize = `${tall * room / least}px`; return; }
+  let lo = 75, hi = 125;
+  while (hi - lo > .4) { const mid = (lo + hi) / 2; if (wide(mid) > room) hi = mid; else lo = mid; }
+  wide(lo);
+}
+function fit() {
+  const small = $('#nobody .patch'), one = parseFloat(getComputedStyle(nobody).fontSize);
+  fill(small, one, small.offsetWidth - .2 * one);
+  const slab = $('#see .patch'), tall = slab.offsetHeight, room = see.clientWidth - 2 * parseFloat(getComputedStyle(see).paddingLeft);
+  fill(slab, tall / .88, room);
+}
+
+// ---- The opening -----------------------------------------------------------------------------------
+
+const rule = document.head.appendChild(document.createElement('style'));    // really is the page's CSS
+const save = (css) => { line.classList.add('saved'); rule.textContent = css; };
+const type = (deg) => { line.classList.remove('saved'); line.querySelector('b').textContent = deg; };
+
+// The black line leaves its place, comes up at you, and is slapped onto the page.
+function slap() {
+  const patch = $('#nobody .patch'), a = line.getBoundingClientRect();
+  nobody.classList.add('on'); line.classList.add('gone');
+  const b = patch.getBoundingClientRect(), x = a.x + a.width / 2 - b.x - b.width / 2, y = a.y + a.height / 2 - b.y - b.height / 2;
+  patch.animate([
+    { translate: `${x}px ${y}px`, rotate: '0deg', scale: `${a.width / patch.offsetWidth} ${a.height / patch.offsetHeight}`, easing: 'cubic-bezier(.3, .6, .4, 1)' },
+    { translate: '1% -7%', rotate: '-6.5deg', scale: '1.13 1.13', offset: .68, easing: 'cubic-bezier(.6, 0, 1, .7)' },
+    { translate: '0 0', rotate: '-3deg', scale: '1 1' },
+  ], { duration: 340 });
+  site.animate({ translate: ['0 0', '0 .4rem', '0 0'], offset: [0, .22, 1], easing: ['ease-out', OUT] }, { duration: 320, delay: 332 });
+}
+
+let over = false;
+function settle() {
+  if (over) return;
+  over = true; site.classList.add('righted'); rule.remove(); line.classList.add('gone'); nobody.classList.add('on');
+}
+async function opening() {
+  const beats = still.matches
+    ? [[1600, () => { line.classList.add('gone'); nobody.classList.add('on'); }]]
+    : [[1000, () => save('.site { rotate: 9deg }')],
+       [1450, () => type(0)],
+       [420, () => { site.classList.add('righted'); save('.site { rotate: 0deg }'); }],
+       [430, slap]];
+  for (const [ms, step] of beats) { await wait(ms); if (over) return; step(); }
+  over = true;
+}
+
+// ---- Further down ----------------------------------------------------------------------------------
+
+// Runs once, when nearly all of `el` is on screen, or above the bottom `margin` of it. Already gone by? Then it's done.
+function arrive(el, margin, play, done) {
+  new IntersectionObserver(([e], io) => {
+    if (e.boundingClientRect.bottom < 0) { io.disconnect(); done(); }
+    else if (e.intersectionRatio >= .9) { io.disconnect(); play(); }
+  }, { rootMargin: `0px 0px -${margin}% 0px`, threshold: .9 }).observe(el);
+}
+const fade = (el) => el.animate({ opacity: [0, 1] }, { duration: 200, easing: 'ease' });
+
+async function seeIt() {
+  await wait(1100);
+  const slab = $('#see .patch'); see.classList.add('on');
+  if (still.matches) fade(slab);
+  else slab.animate({ translate: ['104% -6%', '0 0'], rotate: ['-7deg', '-3deg'] }, { duration: 420, easing: OUT });
+}
+async function swap() {
+  await wait(350);
+  const [theirs, yours] = $('#pieces li:nth-child(3)').children;
+  if (still.matches) { pieces.classList.add('on'); fade(yours); return; }
+  pieces.classList.add('on');                                                // which hides theirs, once it's out
+  theirs.animate({ translate: ['0 0', '110vw 0'], visibility: ['visible', 'visible'] }, { duration: 420, easing: INOUT });
+  yours.animate({ translate: ['-101% 0', '0 0'] }, { duration: 380, delay: 290, easing: OUT, fill: 'backwards' });
+}
+
+// The last line of the page, taken at its word.
+const last = $('.last'), breaks = $('#break');
+breaks.addEventListener('click', () => {
+  const broken = !last.style.rotate;
+  last.classList.toggle('righted', !broken); last.style.rotate = broken ? '9deg' : '';
+  breaks.textContent = broken ? 'fix it' : 'break it';
+});
+
+// ---- Copy ------------------------------------------------------------------------------------------
+
+for (const button of document.querySelectorAll('[data-copy]')) {
+  const told = button.nextElementSibling, code = document.getElementById(button.dataset.copy); let timer;
+  button.addEventListener('click', async () => {
+    clearTimeout(timer); told.textContent = '';
+    let word = 'Copied';
+    try { await navigator.clipboard.writeText(code.textContent); }
+    catch { getSelection().selectAllChildren(code); word = 'Selected'; }                // one key away, at least
+    requestAnimationFrame(() => { told.textContent = word; });
+    timer = setTimeout(() => { told.textContent = ''; }, 2500);
+  });
+}
+
+// ---- Start -----------------------------------------------------------------------------------------
+
+const fonts = Promise.all(['100px "Old Standard TT"', '800 100px "Mona Sans"'].map((f) => document.fonts.load(f)));
+fonts.then(fit, () => {});
+await Promise.race([fonts.catch(() => {}), new Promise((r) => setTimeout(r, 2500))]);
+fit();
+new ResizeObserver(fit).observe(document.body);
+arrive($('#see .under'), 0, seeIt, () => see.classList.add('on'));
+arrive($('#pull'), 5, swap, () => pieces.classList.add('on'));
+if (scrollY > 40) settle();
+else { addEventListener('scroll', () => { if (scrollY > 40) settle(); }, { passive: true }); opening(); }
+</script>
 </head>
 <body>
 <main>
