@@ -24,3 +24,7 @@ The site's threads are grey and yours are blue, everywhere on the page.
 - **The steps** are SVG lines, sewn as you scroll to them.
 
 If you've asked your device for less motion, everything is already in its finished place.
+
+## Licence
+
+MIT, the same as Patchin.
