@@ -5,325 +5,308 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="only light">
 <meta name="theme-color" content="#fff">
-<title>Patchin: your local code, on the real site</title>
-<meta name="description" content="Your local JavaScript and CSS, running on the live site. Only you can see it. For Webflow, Squarespace and other sites you can't run on your machine.">
+<title>Patchin: a dev server for sites that don’t have one</title>
+<meta name="description" content="Write CSS and JavaScript in your own editor and see it on the real site, before you publish. For Webflow, Squarespace and other sites you can’t run on your machine.">
 <link rel="canonical" href="https://patchin.tochukwu.dev/">
-<meta property="og:type" content="website">
+<meta property="og:type" content="video.other">                     <!-- Discord only plays the clip if this says video -->
+<meta property="og:site_name" content="Patchin">
 <meta property="og:url" content="https://patchin.tochukwu.dev/">
-<meta property="og:title" content="Patchin: nobody saw that">
-<meta property="og:description" content="Your local JS and CSS, running on the live site. Only you can see it.">
-<meta property="og:image" content="https://patchin.tochukwu.dev/share.png">
+<meta property="og:title" content="A dev server for sites that don’t have one">
+<meta property="og:description" content="Write CSS and JS in your own editor. See it on the real site, before you publish.">
+<meta property="og:image" content="https://patchin.tochukwu.dev/orbits.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="The words The client saw that, with a crooked black patch over The client, so it reads: Nobody saw that.">
+<meta property="og:image:alt" content="The words A dev server for sites that don’t have one, inside two sets of orbits: a grey one marked Live and a blue one marked Local, tilted by a line of CSS.">
+<meta property="og:video" content="https://patchin.tochukwu.dev/tweak.mp4">
+<meta property="og:video:secure_url" content="https://patchin.tochukwu.dev/tweak.mp4">
+<meta property="og:video:type" content="video/mp4">
+<meta property="og:video:width" content="1200">
+<meta property="og:video:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="mesh.svg" type="image/svg+xml">
 <link rel="icon" href="mesh.png" type="image/png" sizes="180x180">
 <link rel="apple-touch-icon" href="mesh.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Albert+Sans:wght@400..700&family=M+PLUS+1+Code:wght@400&family=Mona+Sans:wdth,wght@75..125,800&family=Old+Standard+TT&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Albert+Sans:wght@400..700&family=M+PLUS+1+Code:wght@400&family=Mona+Sans:wdth,wght@75..125,400..800&display=swap">
+<noscript><style>#pause, .get button { display: none } .rule input { background-image: none; pointer-events: none }</style></noscript>
 <!-- The styles and the script live in this file on purpose. A host can go on serving an older style.css beside a
      newer page for a while after an upload; one file can't disagree with itself. -->
 <style>
-/* The white page is theirs, set in Old Standard. A black patch is your code, set in Mona Sans:
-   it covers what was there, and never sits quite straight. Black is used for nothing else. */
+/* The orbits. The grey ones are always at the angle written here: that's the live site, what everyone gets.
+   The blue ones follow whatever .orbits really computes to in your browser. The number on the page writes to
+   the "yours" layer; a file saved through Patchin isn't in a layer, so it wins over both. */
+@layer live, yours;
+@layer live { .orbits { rotate: -14deg } }
+
 :root {
   color-scheme: only light;
-  --edge: clamp(1rem, 2.6vw, 2.5rem);
+  --blue: #2238d8; --grey: #707070;
+  --edge: clamp(1.125rem, 2.8vw, 2.5rem);
   --out: cubic-bezier(.23, 1, .32, 1);
-  /* A picture slipping off one nail: it falls, goes a little too far, and comes back once. */
-  --drop: linear(0, .026 4%, .096 8%, .311 16%, .56 24%, .789 32%, .967 40%, 1.082 48%, 1.137 56%, 1.144 62%, 1.118 70%, 1.074 78%, 1.033 86%, 1.006 94%, 1);
 }
 * { box-sizing: border-box; margin: 0 }
 html { -webkit-text-size-adjust: 100%; text-size-adjust: 100% }
-body { background: #fff; color: #000; font: 400 1.125rem/1.45 'Albert Sans', system-ui, sans-serif }
-main { overflow-x: clip }
-::selection { background: #000; color: #fff }
-:focus-visible { outline: 2px solid; outline-offset: 4px }
-
+body { position: relative; background: #fff; color: #000; font: 400 1.0625rem/1.45 'Albert Sans', system-ui, sans-serif; overflow-x: clip }
+::selection { background: var(--blue); color: #fff }
+:focus-visible { outline: 2px solid var(--blue); outline-offset: 4px; border-radius: 2px }
 a { color: inherit; text-decoration: none; text-underline-offset: .25em }
 @media (hover: hover) and (pointer: fine) { a:hover { text-decoration: underline } }
-code { font: 400 1em/1.5 'M PLUS 1 Code', ui-monospace, monospace; letter-spacing: -.02em }
-
-h1, h2, ol { font-family: 'Old Standard TT', 'Times New Roman', serif; font-weight: 400; font-size-adjust: from-font; letter-spacing: -.045em; line-height: .96 }
-h2 { font-size: clamp(3.25rem, 11.5vw, 10rem); text-wrap: balance }
-#nobody > span, #see > span { display: block; width: max-content }
-.under { position: relative }
-
-.patch {
-  position: absolute; display: flex; align-items: center; background: #000; color: #fff;
-  font-family: 'Mona Sans', 'Arial Black', sans-serif; font-weight: 800; font-stretch: 125%;
-  letter-spacing: -.02em; font-variant-ligatures: none; line-height: 1; white-space: nowrap; rotate: var(--tilt); scale: 1; translate: 0
-}
-.patch b { font-weight: inherit }
-.play #nobody:not(.on) .patch, .play #see:not(.on) .patch, .play #pieces:not(.on) .patch { visibility: hidden }
-
-/* What can fall off its nail */
-.tips { rotate: 0deg }
-@media (prefers-reduced-motion: no-preference) {
-  .tips { transition: rotate .66s var(--drop) }
-  .tips.righted { transition: rotate .2s var(--out) }
-}
-
-/* The opening */
-.opening { position: relative; overflow: clip }
-.site { min-height: 100svh; display: flex; flex-direction: column; translate: 0; transform-origin: var(--edge) 1.9rem }
-header { display: flex; justify-content: space-between; padding: 1.125rem var(--edge); font-weight: 600; font-size: 1.0625rem }
-nav, footer { display: flex; gap: 1.5rem }
-h1 { margin-block: auto; padding: 0 var(--edge); font-size: min(calc((100vw - 2 * var(--edge)) / 4.12), 31.5svh); line-height: 1.15 }
-h1 .patch { --tilt: -3deg; left: -.08em; top: .35em; height: .97em; width: calc(100% + .2em); justify-content: center; padding-bottom: .14em; letter-spacing: 0 }
-.foot { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 1rem 3rem; padding: 0 var(--edge) 1.5rem }
-.foot p { font-size: clamp(1.25rem, 2.2vw, 1.75rem); line-height: 1.25; max-width: 15.75em; text-wrap: balance }
-
-.get { display: grid; grid-template-columns: auto 1fr; justify-items: start; align-items: center; column-gap: 1em; font-size: clamp(1.0625rem, 1.5vw, 1.25rem); white-space: nowrap }
-/* "Copied" takes the button's own place, so nothing moves */
-.get :is(button, span) { grid-area: 1 / 2 }
-.get span { font-weight: 600; pointer-events: none }
-.get button:has(+ span:not(:empty)) { color: transparent; outline-color: #000 }
-button {
-  font: 600 1em/1.5 'Albert Sans', system-ui, sans-serif; color: inherit; background: none; border: 0; padding: .4em 0; min-width: 24px;
-  cursor: pointer; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .25em; touch-action: manipulation; transition: scale .14s var(--out)
-}
+code, .rule { font: 400 1em/1.5 'M PLUS 1 Code', ui-monospace, monospace; letter-spacing: -.02em; font-variant-ligatures: none }
+h1, h2 { font-family: 'Mona Sans', 'Arial', sans-serif; font-weight: 720; font-stretch: 114%; letter-spacing: -.045em; line-height: .94; text-wrap: balance }
+button { font: 600 1em/1.5 'Albert Sans', system-ui, sans-serif; color: inherit; background: none; border: 0; padding: .4em 0; min-width: 24px; cursor: pointer; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .25em; touch-action: manipulation; transition: scale .14s var(--out) }
 button:active { scale: .96 }
-@media (hover: hover) and (pointer: fine) { button:hover { text-decoration-thickness: 2px } }
 
-html:not(.play) :is([data-copy], #break) { pointer-events: none; text-decoration: none }
-html:not(.play) [data-copy] { display: none }
+.orbits { position: absolute; width: 0; height: 0 }                     /* nothing to see: the drawing follows its angle */
+canvas { position: absolute; left: 0; top: 0; pointer-events: none }
+#front { z-index: 2 }
+h1 { position: relative; z-index: 1 }
+header, .land { position: relative; z-index: 3 }
 
-/* The one bad line of CSS */
-.line {
-  position: absolute; left: var(--edge); bottom: 6.25rem; display: none; gap: 1.5em; align-items: baseline;
-  background: #000; color: #fff; padding: .55em .85em; font-size: clamp(1rem, 1.5vw, 1.25rem); white-space: nowrap
+/* 1 */
+.sky { min-height: 100svh; display: grid; grid-template-rows: auto 1fr auto; padding: 0 var(--edge) }
+header { display: flex; justify-content: space-between; align-items: start; padding: 1.125rem 0; font-weight: 600 }
+header button { padding: 0; text-decoration: none; line-height: inherit }
+nav, footer div { display: flex; gap: 1.5rem }
+h1 { place-self: center; text-align: center; font-size: min(8.3vw, 15svh, 9rem); margin-bottom: 5svh }
+h1 span, h2 span { display: block }
+.desk { position: relative; z-index: 3; display: grid; grid-template-columns: 1fr auto 1fr; align-items: end; gap: 2rem; padding-bottom: 1.5rem }
+
+.desk > p { justify-self: start; max-width: 20em; text-wrap: balance }
+.desk > *, header > * { background: #fff; box-shadow: 0 0 0 .5rem #fff }
+.rule { position: relative; font-size: clamp(1.375rem, 2.7vw, 2.375rem); white-space: nowrap; color: var(--blue); background: #fff; cursor: ew-resize; touch-action: pan-y; -webkit-user-select: none; user-select: none }
+.rule input {
+  font: inherit; letter-spacing: inherit; color: #fff; background: var(--blue); border: 0; border-radius: .16em; padding: .06em .3em; min-height: 2.75rem; margin: 0 .08em 0 0;
+  width: calc(var(--n, 3) * 1ch + 2.1em); text-align: center;
+  background: var(--blue) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 16' fill='none' stroke='%23fff' stroke-width='2'%3E%3Cpath d='M7.5 3 2.5 8l5 5'/%3E%3C/svg%3E") .38em 50% / .4em no-repeat; cursor: ew-resize; touch-action: pan-y; -webkit-user-select: none; user-select: none
 }
-.line b { font-weight: 400; box-shadow: 0 .18em 0 -.06em #fff }
-.line span { display: grid }
-.line i { grid-area: 1 / 1; font-style: normal; font-weight: 600 }
-.line i:last-child, .line.saved i:first-child { visibility: hidden }
-.line.saved i:last-child { visibility: visible }
-@media (prefers-reduced-motion: no-preference) { .play .line { display: flex } }
-.play .line.gone { display: none }
+.rule input { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 16' fill='none' stroke='%23fff' stroke-width='2'%3E%3Cpath d='M7.5 3 2.5 8l5 5'/%3E%3C/svg%3E"), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 16' fill='none' stroke='%23fff' stroke-width='2'%3E%3Cpath d='M2.5 3l5 5-5 5'/%3E%3C/svg%3E"); background-position: .38em 50%, right .38em top 50%; background-size: .4em; background-repeat: no-repeat }
+.rule input:focus { cursor: text; -webkit-user-select: text; user-select: text }
+.rule.drag, .rule.drag input { cursor: ew-resize }
+.rule input::selection { background: #fff; color: var(--blue) }
+.get { display: flex; justify-self: end; align-items: center; gap: 1em; white-space: nowrap }
+.get button { min-width: 4.6em; text-align: left }
+.said { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%) }
 
-/* Save. Publish. Refresh. Pray. */
-section { padding: 30svh var(--edge) 0; overflow-x: clip }
-section p { font-size: clamp(1.125rem, 1.7vw, 1.375rem); text-wrap: balance }
-#see { font-size: min(18.5vw, 21svh) }
-#see .patch { --tilt: -3deg; left: calc(var(--edge) * -1 - 3vw); top: .06em; height: 2.94em; width: 106vw; padding-left: calc(var(--edge) + 3vw); font-stretch: 75% }
-#see .patch b { font-size: 2.4em; line-height: .84; padding-bottom: .06em }
-.pray p { margin-top: clamp(2.5rem, 7vw, 5rem) }
+/* 2 */
+.land { min-height: calc(100svh - 1rem); display: grid; grid-template-rows: 1fr auto auto; padding: 14svh var(--edge) 1.5rem }
+h2 { font-size: min(11vw, 21svh, 13rem); align-self: end; margin: 0 0 .42em -.04em }
+#line { height: 1px; margin: 0 0 2.25rem }
+ol { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 2rem }
+li code { display: block; font-size: clamp(1.0625rem, 1.55vw, 1.375rem); white-space: nowrap }
+li p { margin-top: .35rem; max-width: 21em; text-wrap: pretty }
+footer { display: flex; justify-content: space-between; align-items: end; gap: 1rem 3rem; margin-top: 9svh }
+footer p { max-width: 38em; text-wrap: pretty }
+footer div { font-weight: 600; white-space: nowrap }
 
-/* Take one piece out. Put yours in. */
-.swap p { margin-top: clamp(2.5rem, 6vw, 4.5rem) }
-.swap p + p { margin-top: clamp(2rem, 4vw, 3rem) }
-.swap code { display: block; font-size: clamp(1.1875rem, 3vw, 2.25rem); line-height: 1.35 }
-ol { list-style: none; counter-reset: n; padding: 0; margin-top: clamp(1.5rem, 4vw, 3rem); font-size: clamp(2.375rem, 8.4vw, 7rem); line-height: 1.14; letter-spacing: -.035em }
-li { position: relative; counter-increment: n; white-space: nowrap }
-li::before { content: counter(n); display: inline-block; width: 1.05em }
-li > span { display: inline-block; translate: 0 }
-li .patch { --tilt: -1deg; left: calc(var(--edge) * -1 - 3vw); width: 106vw; padding-left: calc(var(--edge) + 3vw); top: -.03em; height: 1.2em; letter-spacing: 0 }
-li .patch::before { content: counter(n); width: 1.05em }
-li .patch b { font-size: .8em; font-stretch: 110% }
-.play #pieces.on li > span { visibility: hidden }
-
-/* What it won't do, and the way in */
-.limits h2:not(:first-child) { margin-top: clamp(3.5rem, 9vw, 7.5rem) }
-.limits p { margin-top: clamp(.75rem, 2vw, 1.5rem) }
-.last { transform-origin: var(--edge) 31svh }
-#break { display: inline-block; font: inherit; letter-spacing: inherit; line-height: inherit; padding: 0; text-decoration-thickness: .035em; text-underline-offset: .12em }
-@media (hover: hover) and (pointer: fine) { #break:hover { text-decoration-thickness: .06em } }
-.end .get { margin-top: clamp(2rem, 5vw, 4rem); font-size: clamp(1.1875rem, 3vw, 2.25rem) }
-.end p { margin-top: .5rem }
-footer { padding: 26svh var(--edge) 1.5rem; font-weight: 600 }
-
-@media (max-width: 49.99rem) { .foot { flex-direction: column-reverse; align-items: start } .line { bottom: 11rem } }
-@media (max-height: 30rem) { h1 { font-size: min(calc((100vw - 2 * var(--edge)) / 4.12), 28svh) } .line { left: auto; right: var(--edge); bottom: auto; top: calc(100svh - 4rem) } }
-@media (max-height: 30rem) and (min-width: 50rem) { .line { top: calc(100svh - 9rem) } }
+@media (max-width: 56rem) {
+  .desk { grid-template-columns: 1fr auto; row-gap: 1.75rem }
+  .rule { grid-column: 1 / -1; justify-self: center; order: -1 }
+}
+@media (max-width: 46rem) {
+  h1 { font-size: min(11.4vw, 13svh) }
+  #line { margin: 0; position: absolute; left: calc(var(--edge) + 6px); width: 1px; height: 100% }
+  .steps { position: relative; margin-top: 2.5rem }
+  h2 { font-size: min(12.4vw, 16svh); margin-bottom: 0 }
+  ol { grid-template-columns: 1fr; gap: 2.25rem; padding-left: 2.25rem }
+  footer { flex-direction: column; align-items: start; margin-top: 3.5rem }
+}
+@media (max-width: 30rem) { .desk { grid-template-columns: 1fr; justify-items: center; text-align: center } .get { justify-self: center } .get button { min-width: 0 } }
 </style>
-<script>document.documentElement.className = 'play'</script>
+</head>
+<body>
+<canvas id="back" aria-hidden="true"></canvas>
+<canvas id="front" aria-hidden="true"></canvas>
+<i class="orbits" aria-hidden="true"></i>
+<main>
+<section class="sky">
+<header><a href="./">Patchin</a><nav aria-label="Elsewhere"><a href="https://github.com/tochukwu19/patchin">GitHub</a><a href="https://www.npmjs.com/package/patchin">npm</a><button type="button" id="pause">Pause</button></nav></header>
+<h1><span>A dev server</span> <span>for sites that</span> <span>don’t have one.</span></h1>
+<div class="desk">
+<p>Write CSS and JS in your own editor. See it on the real site, before you publish.</p>
+<div class="rule"><label for="deg">.orbits { rotate: </label><input id="deg" type="text" inputmode="numeric" role="spinbutton" autocomplete="off" spellcheck="false" value="-14" aria-valuenow="-14" aria-label="Your angle, in degrees">deg }</div>
+<div class="get"><code id="install">npm install -g patchin</code><button type="button" data-copy="install">Copy</button><span role="status" class="said"></span></div>
+</div>
+</section>
+<section class="land">
+<h2><span>Publish when</span> <span>it’s right.</span></h2>
+<div class="steps">
+<div id="line"></div>
+<ol role="list">
+<li><code>npm install -g patchin</code><p>Free and open source. Needs Node 22 or newer.</p></li>
+<li><code>.orbits { rotate: 80deg }</code><p>Save that line as src/site.css, in a new folder.</p></li>
+<li><code>patchin patchin.tochukwu.dev</code><p>Run it in that folder. This page opens with your line in it. Change the number in your file, save, and the blue orbits swing.</p></li>
+</ol>
+</div>
+<footer>
+<p>For Webflow, Squarespace and other sites you can't run on your machine. Patchin doesn't publish for you. Forms and logins are the real ones, so a form you send is really sent.</p>
+<div><a href="https://github.com/tochukwu19/patchin/blob/main/LICENSE">MIT licence</a></div>
+</footer>
+</section>
+</main>
 <script type="module">
-// The page works without any of this: the HTML is already the finished page. With it, each black patch
-// waits until you've had time to read what it covers.
-const $ = (s) => document.querySelector(s);
-const still = matchMedia('(prefers-reduced-motion: reduce)');
-const site = $('.site'), line = $('.line'), nobody = $('#nobody'), see = $('#see'), pieces = $('#pieces');
-const OUT = 'cubic-bezier(.23, 1, .32, 1)', INOUT = 'cubic-bezier(.77, 0, .175, 1)';
+const $ = (s) => document.querySelector(s), still = matchMedia('(prefers-reduced-motion: reduce)');
+const back = $('#back'), front = $('#front'), B = back.getContext('2d'), F = front.getContext('2d');
+const orbits = $('.orbits'), h1 = $('h1'), line = $('#line'), land = $('.land'), deg = $('#deg'), rule = $('.rule');
+const LIVE = -14, YOURS = 26, TAU = Math.PI * 2, RAD = Math.PI / 180;
+const mix = (a, b, p) => a + (b - a) * p, clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), smooth = (p) => p * p * (3 - 2 * p);
 
-// Counts only the time the tab is being looked at.
-const wait = (ms) => new Promise((done) => {
-  let left = ms, from = 0, timer;
-  const go = () => { from = performance.now(); timer = setTimeout(end, left); };
-  const end = () => { document.removeEventListener('visibilitychange', flip); done(); };
-  const flip = () => { if (document.hidden) { clearTimeout(timer); left -= performance.now() - from; } else go(); };
-  document.addEventListener('visibilitychange', flip);
-  if (!document.hidden) go();
-});
+// ---- The system ------------------------------------------------------------------------------------
+// r is the share of the outer ring's size; year is seconds for one turn; at is where it starts, in turns.
+const RINGS = [
+  { r: .40, year: 13, at: .60, size: 5 },
+  { r: .50, year: 19, at: .08, size: 9, stop: 0 },
+  { r: .61, year: 27, at: .37, size: 7, moon: true },
+  { r: .70, belt: 150, year: 64, at: 0 },
+  { r: .79, year: 43, at: .80, size: 17, stop: 1, bands: true },
+  { r: .895, year: 59, at: .20, size: 12, stop: 2, halo: true },
+  { r: .985, ticks: 180, year: 240, at: 0 },
+  { r: 1, year: 74, at: .47, size: 6 },
+];
+const ORDER = RINGS.map((o, i) => i).filter((i) => RINGS[i].size).sort((a, b) => (RINGS[a].stop !== undefined) - (RINGS[b].stop !== undefined));
+let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+const BELT = Array.from({ length: 150 }, () => ({ a: rnd() * TAU, r: .70 + (rnd() - .5) * .045, s: .5 + rnd() * .9 }));
+// Every ring has its own spring, looser further out, so a change starts in the middle and runs outwards.
+const swing = RINGS.map((g, i) => ({ v: LIVE, d: 0, k: 95 - i * 9, c: 13.5 - i * .75 }));
+swing[6] = swing[7];                                                       // the tick marks belong to the outer ring
 
-// ---- A patch's word fills its patch ----------------------------------------------------------------
-
-// As tall as asked, then squeezed on the font's own width axis until it fits; smaller only if that isn't enough.
-function fill(patch, tall, room) {
-  const word = patch.firstElementChild, wide = (v) => { patch.style.fontStretch = `${v}%`; return word.offsetWidth; };
-  word.style.fontSize = `${tall}px`;
-  if (wide(125) <= room) return;
-  const least = wide(75);
-  if (least > room) { word.style.fontSize = `${tall * room / least}px`; return; }
-  let lo = 75, hi = 125;
-  while (hi - lo > .4) { const mid = (lo + hi) / 2; if (wide(mid) > room) hi = mid; else lo = mid; }
-  wide(lo);
-}
-function fit() {
-  const small = $('#nobody .patch'), one = parseFloat(getComputedStyle(nobody).fontSize);
-  fill(small, one, small.offsetWidth - .2 * one);
-  const slab = $('#see .patch'), tall = slab.offsetHeight, room = see.clientWidth - 2 * parseFloat(getComputedStyle(see).paddingLeft);
-  fill(slab, tall / .88, room);
-}
-
-// ---- The opening -----------------------------------------------------------------------------------
-
-const rule = document.head.appendChild(document.createElement('style'));    // really is the page's CSS
-const save = (css) => { line.classList.add('saved'); rule.textContent = css; };
-const type = (deg) => { line.classList.remove('saved'); line.querySelector('b').textContent = deg; };
-
-// The black line leaves its place, comes up at you, and is slapped onto the page.
-function slap() {
-  const patch = $('#nobody .patch'), a = line.getBoundingClientRect();
-  nobody.classList.add('on'); line.classList.add('gone');
-  const b = patch.getBoundingClientRect(), x = a.x + a.width / 2 - b.x - b.width / 2, y = a.y + a.height / 2 - b.y - b.height / 2;
-  patch.animate([
-    { translate: `${x}px ${y}px`, rotate: '0deg', scale: `${a.width / patch.offsetWidth} ${a.height / patch.offsetHeight}`, easing: 'cubic-bezier(.3, .6, .4, 1)' },
-    { translate: '1% -7%', rotate: '-6.5deg', scale: '1.13 1.13', offset: .68, easing: 'cubic-bezier(.6, 0, 1, .7)' },
-    { translate: '0 0', rotate: '-3deg', scale: '1 1' },
-  ], { duration: 340 });
-  site.animate({ translate: ['0 0', '0 .4rem', '0 0'], offset: [0, .22, 1], easing: ['ease-out', OUT] }, { duration: 320, delay: 332 });
+let W = 0, H = 0, D = 1, PAD = 320, A = 0, flat = .34, heroY = 0, lineX = 0, lineY = 0, lineLen = 0, tall = false, stops = [], span = 1, tallest = 0, desk = 0, sky = 0, words = {};
+function measure() {
+  W = document.documentElement.clientWidth; H = innerHeight; D = Math.min(devicePixelRatio || 1, 2);
+  const w = Math.round(W * D), t = Math.round((H + PAD * 2) * D);
+  for (const c of [back, front]) if (c.width !== w || c.height !== t) { c.width = w; c.height = t; c.style.width = W + 'px'; c.style.height = H + PAD * 2 + 'px'; }   // setting a size wipes it, so only when it changed
+  const y = scrollY, box = (e) => { const b = e.getBoundingClientRect(); return { x: b.x, y: b.y + y, w: b.width, h: b.height }; };
+  const h = box(h1), l = box(line); tall = l.h > l.w;
+  heroY = h.y + h.h / 2; tallest = document.body.offsetHeight; desk = box($('.desk')).y; sky = box($('header')).h; words = { x: h.x + h.w / 2, y: heroY, w: h.w / 2 + 4, h: h.h / 2 }; A = Math.min(Math.max(W * .455, H * .40), 860, W > 896 ? (desk - heroY) * 1.56 : 1e9); flat = W < H ? .42 : .33;
+  lineX = tall ? l.x : l.x + l.w / 2; lineY = tall ? l.y + l.h / 2 : l.y; lineLen = tall ? l.h / 2 : l.w / 2 + 2 * l.x;
+  stops = [...document.querySelectorAll('li')].map((e) => { const b = box(e); return tall ? b.y + 14 - lineY : b.x + 8 - lineX; });
+  span = Math.max(1, Math.min(land.offsetTop, document.documentElement.scrollHeight - H));
 }
 
-let over = false;
-function settle() {
-  if (over) return;
-  over = true; site.classList.add('righted'); rule.remove(); line.classList.add('gone'); nobody.classList.add('on');
+// One system, drawn into both canvases: the far half behind the words, the near half in front of them.
+function system(cx, cy, size, squash, angle, colour, alpha, width, land, clock) {
+  const deep = Math.sqrt(1 - squash * squash), P = size * 3.4, near = land > .5;
+  const spot = (r, t, i) => {
+    const z = r * Math.sin(t) * deep, s = P / (P - z), x = r * Math.cos(t) * s, y = r * Math.sin(t) * squash * s, a = angle(i) * RAD, c = Math.cos(a), n = Math.sin(a);
+    return [cx + x * c - y * n, cy + x * n + y * c, s];
+  };
+  for (const [g, from] of [[B, Math.PI], [F, 0]]) {
+    g.strokeStyle = g.fillStyle = colour; g.globalAlpha = alpha; g.lineWidth = width;
+    RINGS.forEach((o, i) => {
+      if (o.belt) {
+        for (const b of BELT) { const t = (b.a + clock / o.year * TAU) % TAU; if ((t >= Math.PI) !== (from > 0)) continue; const [x, y, s] = spot(b.r * size, t, i); g.beginPath(); g.arc(x, y, b.s * s, 0, TAU); g.fill(); }
+        return;
+      }
+      g.beginPath();
+      if (o.ticks) for (let k = 0; k < o.ticks; k++) {
+        const t = (k / o.ticks * TAU + clock / o.year * TAU) % TAU; if ((t >= Math.PI) !== (from > 0)) continue;
+        const [x, y] = spot(size * 1, t, i), [u, v] = spot(size * (k % 15 ? .982 : .962), t, i); g.moveTo(x, y); g.lineTo(u, v);
+      } else for (let k = 0; k <= 90; k++) { const [x, y] = spot(o.r * size, from + k / 90 * Math.PI, i); k ? g.lineTo(x, y) : g.moveTo(x, y); }
+      g.stroke();
+    });
+  }
+  for (const i of ORDER) {
+    const o = RINGS[i];
+    const t = ((o.at + clock / o.year) * TAU) % TAU, z = Math.sin(t); let [x, y, s] = spot(o.r * size, t, i);
+    if (o.stop !== undefined && land > 0) { const p = smooth(clamp(land * 1.6 - .6)); x = mix(x, tall ? cx : cx + stops[o.stop], p); y = mix(y, tall ? cy + stops[o.stop] : cy, p); s = mix(s, 1, p); }
+    const q = o.stop !== undefined ? smooth(clamp(land * 1.6 - .6)) : 0, R = mix(o.size * s * clamp(A / 560, .62, 1.25), o.stop !== undefined ? 7 : 3, o.stop !== undefined ? q : smooth(land));
+    planet(z < 0 && !near ? B : F, x, y, R, o, colour, alpha, angle(i) * RAD, clock, 1 - smooth(clamp(land * 1.5)));
+  }
+  return spot;
 }
-async function opening() {
-  const beats = still.matches
-    ? [[1600, () => { line.classList.add('gone'); nobody.classList.add('on'); }]]
-    : [[1000, () => save('.site { rotate: 9deg }')],
-       [1450, () => type(0)],
-       [420, () => { site.classList.add('righted'); save('.site { rotate: 0deg }'); }],
-       [430, slap]];
-  for (const [ms, step] of beats) { await wait(ms); if (over) return; step(); }
-  over = true;
+function planet(g, x, y, R, o, colour, alpha, a, clock, extra) {
+  g.globalAlpha = 1; g.fillStyle = '#fff'; g.beginPath(); g.arc(x, y, R + 3, 0, TAU); g.fill();       // the line stops short of it
+  g.globalAlpha = alpha; g.fillStyle = g.strokeStyle = colour; g.beginPath(); g.arc(x, y, R, 0, TAU); g.fill();
+  if (extra < .02) return;
+  g.save(); g.translate(x, y); g.rotate(a); g.globalAlpha = alpha * extra; g.lineWidth = 1.25;
+  if (o.halo) for (const k of [1.65, 2.05]) { g.beginPath(); g.ellipse(0, 0, R * k, R * k * .3, 0, 0, TAU); g.stroke(); }
+  if (o.halo) { g.beginPath(); g.arc(0, 0, R, Math.PI, TAU); g.fill(); }
+  if (o.bands) { g.strokeStyle = '#fff'; for (const k of [-.5, -.12, .3, .62]) { const w = Math.sqrt(1 - k * k) * R; g.beginPath(); g.ellipse(0, k * R, w, w * .16, 0, 0, Math.PI); g.stroke(); } }
+  if (o.moon) { const m = clock / 5 * TAU; g.beginPath(); g.ellipse(0, 0, R * 2.5, R * 2.5 * .4, 0, 0, TAU); g.stroke(); g.beginPath(); g.arc(Math.cos(m) * R * 2.5, Math.sin(m) * R, 2, 0, TAU); g.fill(); }
+  g.restore();
 }
 
-// ---- Further down ----------------------------------------------------------------------------------
-
-// Runs once, when nearly all of `el` is on screen, or above the bottom `margin` of it. Already gone by? Then it's done.
-function arrive(el, margin, play, done) {
-  new IntersectionObserver(([e], io) => {
-    if (e.boundingClientRect.bottom < 0) { io.disconnect(); done(); }
-    else if (e.intersectionRatio >= .9) { io.disconnect(); play(); }
-  }, { rootMargin: `0px 0px -${margin}% 0px`, threshold: .9 }).observe(el);
-}
-const fade = (el) => el.animate({ opacity: [0, 1] }, { duration: 200, easing: 'ease' });
-
-async function seeIt() {
-  await wait(1100);
-  const slab = $('#see .patch'); see.classList.add('on');
-  if (still.matches) fade(slab);
-  else slab.animate({ translate: ['104% -6%', '0 0'], rotate: ['-7deg', '-3deg'] }, { duration: 420, easing: OUT });
-}
-async function swap() {
-  await wait(350);
-  const [theirs, yours] = $('#pieces li:nth-child(3)').children;
-  if (still.matches) { pieces.classList.add('on'); fade(yours); return; }
-  pieces.classList.add('on');                                                // which hides theirs, once it's out
-  theirs.animate({ translate: ['0 0', '110vw 0'], visibility: ['visible', 'visible'] }, { duration: 420, easing: INOUT });
-  yours.animate({ translate: ['-101% 0', '0 0'] }, { duration: 380, delay: 290, easing: OUT, fill: 'backwards' });
+// A name written on the outer ring, at the first place along it that's on the screen and clear of the words and the other name.
+let placed = [];
+function name(text, spot, size, colour, alpha, side) {
+  if (alpha < .02) return;
+  F.font = `600 ${W < 900 ? 18 : 22}px "Albert Sans"`; const w = F.measureText(text).width / 2 + 10, i = RINGS.length - 1;
+  const clear = ([x, y]) => x - w > 8 && x + w < W - 8 && y - 15 > sky && y < desk - 22 && ![words, ...placed].some((b) => Math.abs(x - b.x) < w + b.w && Math.abs(y - b.y) < 15 + b.h);
+  for (let k = 0; k < 130 * 2; k++) {                                          // the near half first, from its own end, then the far half
+    const a = k < 130 ? .02 + k * .024 : -(k - 130) * .024, at = spot(size, side > 0 ? a : Math.PI - a, i); if (!clear(at)) continue;
+    const [x, y] = at; placed.push({ text, x, y, w, h: 19 });
+    F.globalAlpha = alpha; F.fillStyle = '#fff'; F.fillRect(x - w, y - 15, w * 2, 30); F.fillStyle = colour; F.textAlign = 'center'; F.textBaseline = 'middle'; F.fillText(text, x, y + 1);
+    return;
+  }
 }
 
-// The last line of the page, taken at its word.
-const last = $('.last'), breaks = $('#break');
-breaks.addEventListener('click', () => {
-  const broken = !last.style.rotate;
-  last.classList.toggle('righted', !broken); last.style.rotate = broken ? '9deg' : '';
-  breaks.textContent = broken ? 'fix it' : 'break it';
-});
+// ---- Every frame -----------------------------------------------------------------------------------
+let grab = null, clock = 0, last = 0, paused = still.matches, target = LIVE;
+function frame(now) {
+  const dt = Math.min(.5, (now - last) / 1000 || 0), n = Math.ceil(dt * 240), h = dt / n; last = now; if (!paused) clock += dt;
+  const real = parseFloat(getComputedStyle(orbits).rotate) || 0; target = real;
+  if (Math.round(real) !== +deg.value && document.activeElement !== deg) show(real);      // a saved file wins, and the number says so
+  const held = grab?.moved ? 5 : 1;
+  for (const s of new Set(swing)) {
+    if (still.matches || (Math.abs(target - s.v) < .01 && Math.abs(s.d) < .05)) { s.v = target; s.d = 0; continue; }
+    for (let k = 0; k < n; k++) { s.d += ((target - s.v) * s.k * held - s.d * s.c * Math.sqrt(held)) * h; s.v += s.d * h; }
+  }
 
-// ---- Copy ------------------------------------------------------------------------------------------
+  // Scroll. First the grey ones come round to yours; then both level out into the line that carries the steps.
+  const y = scrollY, p = clamp(y / span), join = smooth(clamp(p / .45)), landing = smooth(clamp((p - .4) / .6)), rest = tall ? 90 : 0;
+  const yours = (i) => mix(swing[i].v, rest, landing), theirs = (i) => mix(mix(LIVE, swing[i].v, join), rest, landing);
+  const cx = mix(W / 2, lineX, landing), cy = mix(heroY, lineY, landing), size = mix(A, lineLen, landing), squash = flat * (1 - landing);
 
-for (const button of document.querySelectorAll('[data-copy]')) {
-  const told = button.nextElementSibling, code = document.getElementById(button.dataset.copy); let timer;
-  button.addEventListener('click', async () => {
-    clearTimeout(timer); told.textContent = '';
-    let word = 'Copied';
-    try { await navigator.clipboard.writeText(code.textContent); }
-    catch { getSelection().selectAllChildren(code); word = 'Selected'; }                // one key away, at least
-    requestAnimationFrame(() => { told.textContent = word; });
-    timer = setTimeout(() => { told.textContent = ''; }, 2500);
+  const top = clamp(y - PAD, 0, Math.max(0, tallest - H - PAD * 2));
+  for (const [c, g] of [[back, B], [front, F]]) { c.style.transform = `translateY(${top}px)`; g.setTransform(D, 0, 0, D, 0, 0); g.clearRect(0, 0, W, H + PAD * 2); g.setTransform(D, 0, 0, D, 0, -top * D); }
+  const apart = clamp(Math.abs(swing[4].v - LIVE) / 5), gone = 1 - clamp(landing * 3);
+  const a = system(cx, cy, size, squash, theirs, '#8a8a8a', 1, 1.1, landing, clock);
+  const b = system(cx, cy, size, squash, yours, '#2238d8', apart, 1.35, landing, clock);
+  const met = clamp(join * 5 - 4);                                            // published: local and live are the same thing
+  placed = [];
+  name('Live', a, size, '#707070', gone * mix(1, 1 - met, apart), -1);
+  name('Local', b, size, '#2238d8', gone * apart * (1 - met), 1); name('Live', b, size, '#2238d8', gone * apart * met, 1);
+  requestAnimationFrame(frame);
+}
+
+// ---- The number ------------------------------------------------------------------------------------
+const sheet = document.head.appendChild(document.createElement('style'));
+function show(v) { v = String(Math.round(v)); if (document.activeElement !== deg || deg.value !== v) deg.value = v; deg.style.setProperty('--n', Math.max(2, v.length)); deg.setAttribute('aria-valuenow', v); }
+function set(v) { v = Math.round(v); show(v); sheet.textContent = `@layer yours { .orbits { rotate: ${v}deg } }`; }
+let touched = false; const touch = () => { touched = true; };
+rule.addEventListener('pointerdown', (e) => { if (e.button !== 0) return; touch(); if (document.activeElement === deg && e.target === deg) return; e.preventDefault(); grab = { x: e.clientX, v: +deg.value || 0, moved: false }; rule.setPointerCapture(e.pointerId); });
+rule.addEventListener('pointermove', (e) => { if (!grab) return; const d = e.clientX - grab.x; if (!grab.moved && Math.abs(d) < 3) return; grab.moved = true; rule.classList.add('drag'); set(grab.v + d * .6); });
+rule.addEventListener('pointercancel', () => { grab = null; rule.classList.remove('drag'); });     // it was a scroll, not a drag
+rule.addEventListener('lostpointercapture', () => { if (grab && !grab.moved) { deg.focus(); deg.select(); } grab = null; rule.classList.remove('drag'); });
+deg.addEventListener('input', () => { touch(); const v = parseFloat(deg.value); deg.style.setProperty('--n', Math.max(2, deg.value.length)); if (Number.isFinite(v)) { sheet.textContent = `@layer yours { .orbits { rotate: ${v}deg } }`; deg.setAttribute('aria-valuenow', v); } });
+deg.addEventListener('keydown', (e) => { const step = { ArrowUp: 1, ArrowDown: -1 }[e.key]; if (step) { e.preventDefault(); touch(); set((+deg.value || 0) + step * (e.shiftKey ? 10 : 1)); } if (e.key === 'Enter' || e.key === 'Escape') deg.blur(); });
+deg.addEventListener('blur', () => show(parseFloat(deg.value) || 0));
+
+// Once, on arrival, the number is changed for you, so you see what it does. Touch it first and this never runs.
+async function first() {
+  if (!still.matches) await new Promise((r) => setTimeout(r, 900));
+  if (touched || parseFloat(getComputedStyle(orbits).rotate) !== LIVE) return;               // already changed, by hand or by a saved file
+  if (still.matches) { set(YOURS); return; }
+  const from = performance.now();
+  const step = (now) => { if (touched) return; const p = clamp((now - from) / 750); set(mix(LIVE, YOURS, 1 - (1 - p) ** 3)); if (p < 1) requestAnimationFrame(step); };
+  requestAnimationFrame(step);
+}
+
+$('#pause').addEventListener('click', (e) => { paused = !paused; e.target.textContent = paused ? 'Play' : 'Pause'; });
+if (paused) $('#pause').textContent = 'Play';
+for (const b of document.querySelectorAll('[data-copy]')) {
+  const text = document.getElementById(b.dataset.copy), said = document.querySelector('.said'); let timer;
+  b.addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText(text.textContent); b.textContent = 'Copied'; }
+    catch { getSelection().selectAllChildren(text); b.textContent = 'Selected'; }               // no clipboard here: it's ready for you to copy
+    said.textContent = b.textContent; clearTimeout(timer); timer = setTimeout(() => { b.textContent = 'Copy'; said.textContent = ''; }, 2000);
   });
 }
 
-// ---- Start -----------------------------------------------------------------------------------------
-
-const fonts = Promise.all(['100px "Old Standard TT"', '800 100px "Mona Sans"'].map((f) => document.fonts.load(f)));
-fonts.then(fit, () => {});
-await Promise.race([fonts.catch(() => {}), new Promise((r) => setTimeout(r, 2500))]);
-fit();
-new ResizeObserver(fit).observe(document.body);
-arrive($('#see .under'), 0, seeIt, () => see.classList.add('on'));
-arrive($('#pull'), 5, swap, () => pieces.classList.add('on'));
-if (scrollY > 40) settle();
-else { addEventListener('scroll', () => { if (scrollY > 40) settle(); }, { passive: true }); opening(); }
+measure(); new ResizeObserver(measure).observe(document.body); addEventListener('resize', measure);
+document.fonts.ready.then(measure); show(LIVE); requestAnimationFrame(frame); first();
+// To play with in the console: orbit.set(90)
+window.orbit = { swing, get target() { return target; }, get names() { return placed; }, set, span: () => span };
 </script>
-</head>
-<body>
-<main>
-<div class="opening">
-<div class="site tips">
-<header>
-<a href="./">Patchin</a>
-<nav aria-label="Elsewhere"><a href="https://github.com/tochukwu19/patchin">GitHub</a><a href="https://www.npmjs.com/package/patchin">npm</a></nav>
-</header>
-<h1 id="nobody" aria-label="Nobody saw that."><span class="under">The client<b class="patch"><b>Nobody</b></b></span> <span>saw that.</span></h1>
-<div class="foot">
-<div class="get"><code id="install">npm install -g patchin</code><button type="button" data-copy="install">Copy</button><span role="status"></span></div>
-<p>Your local JS and CSS, running on the live site. Only you can see it.</p>
-</div>
-</div>
-<p class="line" aria-hidden="true"><code>.site { rotate: <b>9</b>deg }</code><span><i>Not saved</i><i>Saved</i></span></p>
-</div>
-
-<section class="pray">
-<h2 id="see" aria-label="Save. See it."><span>Save.</span> <span class="under">Publish.<br>Refresh.<br>Pray.<b class="patch"><b>See it.</b></b></span></h2>
-<p>For Webflow, Squarespace and other sites you can't run on your machine.</p>
-</section>
-
-<section class="swap">
-<h2>Take one piece out. Put yours in.</h2>
-<p><code>patchin pull example.com/pricing</code></p>
-<ol id="pieces" role="list">
-<li>.menu-open</li>
-<li>Analytics</li>
-<li><span>Site interactions</span><b class="patch"><b>site-interactions.js</b></b></li>
-<li>/css/site.css</li>
-</ol>
-<p id="pull"><code>patchin pull example.com/pricing 3</code>Number 3 is now a file on your machine.</p>
-<p><code>patchin example.com/pricing</code>The real page, with your file in it.</p>
-</section>
-
-<section class="limits">
-<h2>It never publishes.</h2>
-<p>When it's right, you paste it into the site yourself.</p>
-<h2>Forms and logins are real.</h2>
-<p>A form you send is really sent.</p>
-</section>
-
-<div class="last tips">
-<section class="end">
-<h2>Go on, <button type="button" id="break">break it</button>.</h2>
-<div class="get"><code id="again">npm install -g patchin</code><button type="button" data-copy="again">Copy</button><span role="status"></span></div>
-<p>Free and open source. Needs Node 22 or newer.</p>
-</section>
-<footer><a href="https://github.com/tochukwu19/patchin">GitHub</a><a href="https://www.npmjs.com/package/patchin">npm</a><a href="https://github.com/tochukwu19/patchin/blob/main/LICENSE">MIT licence</a></footer>
-</div>
-</main>
 </body>
 </html>

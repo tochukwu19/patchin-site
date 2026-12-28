@@ -5,6 +5,7 @@ The one-page site for [Patchin](https://github.com/tochukwu19/patchin), a comman
 It's plain HTML, CSS and JavaScript, with no build step and nothing to install. It's at https://patchin.tochukwu.dev.
 
 - `site/` is the whole site, and the only folder that gets uploaded.
+- `site/tweak.mp4` is the clip that plays when the link is shared in an app that plays video, such as Messages or Discord. Everywhere else shows `site/orbits.png`.
 - `extras/make.sh` redraws the share image and the icon from the page itself. It needs Python and Google Chrome, and it's written for a Mac.
 
 ## See it locally
@@ -17,13 +18,13 @@ Then open http://localhost:4400.
 
 ## How it works
 
-The white page is the site's, set in Old Standard. A black patch is your code, set in Mona Sans. Black is used for nothing else.
+The page is one drawing. The grey orbits are the live site; the blue ones are your local code.
 
-- **The HTML is already the finished page.** A small script holds each patch back until you've had time to read what it covers. Without JavaScript, everything is simply in place.
-- **The opening is real CSS.** The line you see being saved, `.site { rotate: 9deg }`, is put in the page's own stylesheet.
-- **A patch's word fills its patch.** The script squeezes it on Mona Sans's width axis until it fits, and makes it smaller only when that isn't enough.
+- **The line of CSS on the page is real.** The blue orbits follow whatever `.orbits { rotate }` computes to in your browser. Change the number on the page, or save that line in a file and open the page with Patchin: it's the same rule either way, and the saved file wins.
+- **Scrolling moves the drawing directly.** Where you are on the page decides how it looks, so it runs both ways at any speed. First the grey orbits come round to the blue ones, then both flatten into the line that carries the three steps.
+- **Only two things run on time:** the planets, which the Pause button stops, and the swing after you change the number.
 
-If you've asked your device for less motion, nothing moves: the patches just appear.
+If you've asked your device for less motion, the planets stand still and nothing swings by itself. Without JavaScript the words are all there, without the drawing.
 
 ## Why it's all one file
 
