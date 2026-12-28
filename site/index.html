@@ -3,121 +3,78 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="color-scheme" content="light dark">
-<meta name="theme-color" content="#fff" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#14204a" media="(prefers-color-scheme: dark)">
+<meta name="color-scheme" content="only light">
+<meta name="theme-color" content="#fff">
 <title>Patchin: your local code, on the real site</title>
-<meta name="description" content="Open a real website with your own JavaScript and CSS in it, reloading when you save. For sites you can't run on your machine: Webflow, Squarespace, a client's CMS.">
+<meta name="description" content="Your local JavaScript and CSS, running on the live site. Only you can see it. For Webflow, Squarespace and other sites you can't run on your machine.">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Patchin: your local code, on the real site">
-<meta property="og:description" content="Open a real website with your own JavaScript and CSS in it, reloading when you save.">
+<meta property="og:title" content="Patchin: nobody saw that">
+<meta property="og:description" content="Your local JS and CSS, running on the live site. Only you can see it.">
 <meta property="og:image" content="https://patchin.pages.dev/share.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="The word patchin, woven in blue into a fine mesh.">
+<meta property="og:image:alt" content="The words The client saw that, with a crooked black patch over The client, so it reads: Nobody saw that.">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="icon" href="icon.png" type="image/png" sizes="180x180">
 <link rel="apple-touch-icon" href="icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Albert+Sans:wght@400..800&family=M+PLUS+1+Code:wght@400&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Albert+Sans:wght@400..700&family=M+PLUS+1+Code:wght@400&family=Mona+Sans:wdth,wght@75..125,800&family=Old+Standard+TT&display=swap">
 <link rel="stylesheet" href="style.css">
-<script src="site.js" type="module"></script>
+<script>document.documentElement.className = 'play'</script>
+<script src="site.js" type="module" onerror="document.documentElement.className = ''"></script>
 </head>
 <body>
+<main>
+<div class="opening">
+<div class="site tips">
 <header>
-<a class="name" href="./">Patchin</a>
+<a href="./">Patchin</a>
 <nav aria-label="Elsewhere"><a href="https://github.com/tochukwu19/patchin">GitHub</a><a href="https://www.npmjs.com/package/patchin">npm</a></nav>
 </header>
-
-<main>
-<section class="open">
-<div class="cloth" id="first"><canvas aria-hidden="true"></canvas></div>
-<h1>Your local code, on the real site</h1>
-<div class="under">
-<p>Some sites you can't run on your machine: Webflow, Squarespace, a client's CMS. Patchin opens the real one with your JavaScript and CSS in it, and reloads when you save.</p>
-<div class="get"><code id="install">npm install -g patchin</code><span class="copy"><button type="button" data-copy="install">Copy</button><span class="told" role="status"></span></span></div>
+<h1 id="nobody" aria-label="Nobody saw that."><span class="under">The client<b class="patch"><b>Nobody</b></b></span> <span>saw that.</span></h1>
+<div class="foot">
+<div class="get"><code id="install">npm install -g patchin</code><button type="button" data-copy="install">Copy</button><span role="status"></span></div>
+<p>Your local JS and CSS, running on the live site. Only you can see it.</p>
 </div>
+</div>
+<p class="line" aria-hidden="true"><code>.site { rotate: <b>9</b>deg }</code><span><i>Not saved</i><i>Saved</i></span></p>
+</div>
+
+<section class="pray">
+<h2 id="see" aria-label="Save. See it."><span>Save.</span> <span class="under">Publish.<br>Refresh.<br>Pray.<b class="patch"><b>See it.</b></b></span></h2>
+<p>For Webflow, Squarespace and other sites you can't run on your machine.</p>
 </section>
 
-<section class="join" aria-label="Try it">
-<form class="line">
-<label><span>title.textContent = "</span><input id="word" value="yours" maxlength="10" size="5" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" aria-label="Your word"><span>"</span></label>
-<button id="save">Save</button>
-</form>
-<div class="cloth" id="second"><canvas aria-hidden="true"></canvas><p id="title">theirs</p></div>
-<p class="after">Type your own word and save. The live site never changes.</p>
-</section>
-
-<section class="part">
-<h2>Fix code that's already there</h2>
-<div class="weave">
-<ol role="list">
-<li>
-<h3><code>patchin pull example.com/pricing</code></h3>
-<p>Lists every script and style on the page.</p>
-<pre role="region" aria-label="What pull prints"><code>Pasted into the page
-  1  style   lines 9-14   in &lt;head&gt;  .menu-open .nav-links { display: flex; }
-  2  script  lines 62-72  in &lt;body&gt;  Analytics: window.dataLayer = [];
-  3  script  lines 75-117 in &lt;body&gt;  Site interactions: // Mobile menu
-
-Loaded from a file
-  4  style   /css/site.css</code></pre>
-</li>
-<li>
-<h3><code>patchin pull example.com/pricing 3</code></h3>
-<p>Saves number 3 as a file on your machine, set up to take the original's place.</p>
-</li>
-<li>
-<h3><code>patchin example.com/pricing</code></h3>
-<p>Opens the real page with your file in it. Edit, save, and the page follows.</p>
-</li>
-<li>
-<h3>Paste it back</h3>
-<p>Copy your file over the old code in the site's own settings, and publish the way you always do.</p>
-</li>
-<li>
-<h3>Reload the preview</h3>
-<p>Patchin tells you your code is live, or that the old code is still in there too.</p>
-</li>
+<section class="swap">
+<h2>Take one piece out. Put yours in.</h2>
+<p><code>patchin pull example.com/pricing</code></p>
+<ol id="pieces" role="list">
+<li>.menu-open</li>
+<li>Analytics</li>
+<li><span>Site interactions</span><b class="patch"><b>site-interactions.js</b></b></li>
+<li>/css/site.css</li>
 </ol>
-</div>
+<p id="pull"><code>patchin pull example.com/pricing 3</code>Number 3 is now a file on your machine.</p>
+<p><code>patchin example.com/pricing</code>The real page, with your file in it.</p>
 </section>
 
-<section class="part">
-<h2>Or add something new</h2>
-<div class="weave">
-<ol role="list">
-<li>
-<h3><code>patchin example.com</code></h3>
-<p>Run it next to a <code>src</code> folder and everything in there goes on the page: styles in the head, scripts at the end. TypeScript and npm packages are bundled in for you.</p>
-</li>
-</ol>
-</div>
+<section class="limits">
+<h2>It never publishes.</h2>
+<p>When it's right, you paste it into the site yourself.</p>
+<h2>Forms and logins are real.</h2>
+<p>A form you send is really sent.</p>
 </section>
 
-<section class="part">
-<h2>Good to know first</h2>
-<dl>
-<div><dt>It doesn't publish</dt><dd>Putting your code live is always your step.</dd></div>
-<div><dt>Forms and logins are real</dt><dd>Send a form in the preview and it's really sent.</dd></div>
-<div><dt>Only you can see it</dt><dd>The preview opens on your computer. Add <code>--tunnel</code> for a link to try on a phone or send to someone. That part needs cloudflared, which is free.</dd></div>
-<div><dt>Some sites won't open</dt><dd>Anything behind a bot check, or a company sign-in at another address.</dd></div>
-</dl>
+<div class="last tips">
+<section class="end">
+<h2>Go on, <button type="button" id="break">break it</button>.</h2>
+<div class="get"><code id="again">npm install -g patchin</code><button type="button" data-copy="again">Copy</button><span role="status"></span></div>
+<p>Free and open source. Needs Node 22 or newer.</p>
 </section>
-
-<section class="last" aria-label="Install">
-<code id="again">npm install -g patchin</code>
-<div class="under">
-<p>Needs Node 22 or newer. Free and open source, under the MIT licence.</p>
-<span class="copy"><button type="button" data-copy="again">Copy</button><span class="told" role="status"></span></span>
+<footer><a href="https://github.com/tochukwu19/patchin">GitHub</a><a href="https://www.npmjs.com/package/patchin">npm</a><a href="https://github.com/tochukwu19/patchin/blob/main/LICENSE">MIT licence</a></footer>
 </div>
-</section>
 </main>
-
-<footer>
-<nav aria-label="More"><a href="https://github.com/tochukwu19/patchin#readme">Read the guide</a><a href="https://github.com/tochukwu19/patchin/issues">Report a problem</a></nav>
-</footer>
 </body>
 </html>

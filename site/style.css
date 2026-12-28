@@ -1,82 +1,112 @@
-/* Theirs is grey and never moves. Yours is the one colour on the page. */
+/* The white page is theirs, set in Old Standard. A black patch is your code, set in Mona Sans:
+   it covers what was there, and never sits quite straight. Black is used for nothing else. */
 :root {
-  color-scheme: light dark;
-  --ground: light-dark(#fff, #14204a);
-  --ink: light-dark(#000, #fff);
-  --soft: light-dark(#4d4d4d, #bcc6e8);
-  --site: light-dark(#d2d2d2, #33437f);
-  --page: light-dark(#8c8c8c, #7487cf);
-  --thread: light-dark(#2a3fa8, #fff);
-  --text: "Albert Sans", system-ui, sans-serif;
-  --mono: "M PLUS 1 Code", ui-monospace, Menlo, Consolas, monospace;
-  --edge: clamp(1.25rem, 3.4vw, 3.5rem);
+  color-scheme: only light;
+  --edge: clamp(1rem, 2.6vw, 2.5rem);
+  --out: cubic-bezier(.23, 1, .32, 1);
+  /* A picture slipping off one nail: it falls, goes a little too far, and comes back once. */
+  --drop: linear(0, .026 4%, .096 8%, .311 16%, .56 24%, .789 32%, .967 40%, 1.082 48%, 1.137 56%, 1.144 62%, 1.118 70%, 1.074 78%, 1.033 86%, 1.006 94%, 1);
 }
-*, ::before, ::after { box-sizing: border-box }
-body { margin: 0; background: var(--ground); color: var(--ink); font: 400 1.0625rem/1.55 var(--text); -webkit-text-size-adjust: 100%; text-size-adjust: 100%; overflow-x: clip }
-h1, h2, h3 { margin: 0; font-weight: 400; text-wrap: balance }
-p, dd { margin: 0; max-width: 34rem; color: var(--soft); text-wrap: pretty }
-code { font-family: var(--mono) }
-:is(p, dd) code { white-space: nowrap }
-a { color: inherit; text-underline-offset: .3em; text-decoration-thickness: 1px }
-button { font: 500 1.0625rem/1.5 var(--text); color: var(--thread); background: none; border: 0; padding: .25rem 0; min-width: 24px; min-height: 24px; cursor: pointer; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .3em }
-button:hover { text-decoration-thickness: 2px }
-:focus-visible { outline: 2px solid var(--thread); outline-offset: 4px }
+* { box-sizing: border-box; margin: 0 }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100% }
+body { background: #fff; color: #000; font: 400 1.125rem/1.45 'Albert Sans', system-ui, sans-serif }
+main { overflow-x: clip }
+::selection { background: #000; color: #fff }
+:focus-visible { outline: 2px solid; outline-offset: 4px }
 
-header { display: flex; justify-content: space-between; align-items: center; height: 4rem; padding-inline: var(--edge) }
-header a { text-decoration: none; padding-block: .5rem }
-header a:hover { text-decoration: underline }
-nav { display: flex; gap: 1.75rem }
-.name { font-weight: 500 }
+a { color: inherit; text-decoration: none; text-underline-offset: .25em }
+@media (hover: hover) and (pointer: fine) { a:hover { text-decoration: underline } }
+code { font: 400 1em/1.5 'M PLUS 1 Code', ui-monospace, monospace; letter-spacing: -.02em }
 
-/* The mesh. Until the script draws it, plain lines hold its place. */
-.cloth { position: relative; touch-action: pan-y; cursor: grab; user-select: none; -webkit-user-select: none; background: repeating-linear-gradient(90deg, var(--site) 0 1px, #0000 1px 6px), repeating-linear-gradient(var(--site) 0 1px, #0000 1px 6px) }
-.cloth.drawn { background: none }
-.cloth:active { cursor: grabbing }
-.cloth canvas { position: absolute; inset: 0; width: 100%; height: 100% }
+h1, h2, ol { font-family: 'Old Standard TT', 'Times New Roman', serif; font-weight: 400; font-size-adjust: from-font; letter-spacing: -.045em; line-height: .96 }
+h2 { font-size: clamp(3.25rem, 11.5vw, 10rem); text-wrap: balance }
+#nobody > span, #see > span { display: block; width: max-content }
+.under { position: relative }
 
-.open { display: grid; grid-template-rows: minmax(15rem, 1fr) auto auto; min-height: calc(100svh - 4rem); padding-bottom: clamp(1.75rem, 5svh, 3.5rem) }
-h1 { padding: clamp(1.25rem, 3.4svh, 2.5rem) var(--edge) 0; font-size: clamp(2.625rem, 6.35vw, 9rem); line-height: 1.04; letter-spacing: -.04em }
-.under { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 1.25rem 3rem; margin-top: clamp(1rem, 2.6svh, 2rem); padding-inline: var(--edge) }
-.get { display: flex; align-items: baseline; gap: 1.25rem }
-.copy { position: relative }
-.told { position: absolute; bottom: 100%; right: 0; color: var(--soft); font-size: .9375rem; white-space: nowrap }
+.patch {
+  position: absolute; display: flex; align-items: center; background: #000; color: #fff;
+  font-family: 'Mona Sans', 'Arial Black', sans-serif; font-weight: 800; font-stretch: 125%;
+  letter-spacing: -.02em; font-variant-ligatures: none; line-height: 1; white-space: nowrap; rotate: var(--tilt); scale: 1; translate: 0
+}
+.patch b { font-weight: inherit }
+.play #nobody:not(.on) .patch, .play #see:not(.on) .patch, .play #pieces:not(.on) .patch { visibility: hidden }
 
-.join { padding-top: clamp(3.5rem, 12svh, 8rem) }
-.line { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: .25rem 1rem; padding: 0 var(--edge) 1.25rem }
-.line label { font: 400 clamp(1rem, 2.1vw, 1.625rem)/1.4 var(--mono); color: var(--soft); white-space: pre }
-.line input { width: calc(var(--letters, 5) * 1ch); font: inherit; color: var(--thread); padding: 0; border: 0; border-radius: 0; background: none; box-shadow: inset 0 -1px var(--thread) }
-.line input:focus-visible { outline-offset: 0 }
-.line button { white-space: nowrap }
-#second { height: clamp(14rem, 45vw, 46rem) }
-/* The real word. The mesh draws whatever is in here. */
-#title { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap }
-.after { padding: clamp(1.25rem, 3svh, 2rem) var(--edge) 0; max-width: none }
+/* What can fall off its nail */
+.tips { rotate: 0deg }
+@media (prefers-reduced-motion: no-preference) {
+  .tips { transition: rotate .66s var(--drop) }
+  .tips.righted { transition: rotate .2s var(--out) }
+}
 
-.part { padding: clamp(5rem, 18svh, 11rem) var(--edge) 0 }
-h2 { font-size: clamp(2rem, 4.4vw, 5rem); line-height: 1.08; letter-spacing: -.035em }
-/* Each step hangs from a band of their threads, and yours run down through all of them. */
-.weave { position: relative; margin-top: clamp(2.5rem, 7svh, 4.5rem) }
-ol { list-style: none; margin: 0; padding: 0 0 var(--weft, 0px) calc(var(--warp, 3rem) + clamp(1.125rem, 3.4vw, 3.5rem)) }
-li { border-top: 1px solid var(--site) }
-.woven li { border: 0 }
-.weave svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; fill: none; pointer-events: none }
-.theirs { stroke: var(--page) }
-.yours { stroke: var(--thread) }
-li { padding-block: calc(var(--weft, 0px) + clamp(1.5rem, 4.5svh, 3rem)) clamp(2rem, 6svh, 4rem) }
-h3 { font-size: clamp(1.25rem, 3vw, 2.75rem); line-height: 1.25; letter-spacing: -.025em }
-h3 code { color: var(--thread); letter-spacing: -.02em; overflow-wrap: anywhere }
-li p { margin-top: .625rem }
-pre { margin: 1.5rem 0 0; font: 400 .9375rem/1.65 var(--mono); color: var(--soft); overflow-x: auto }
+/* The opening */
+.opening { position: relative; overflow: clip }
+.site { min-height: 100svh; display: flex; flex-direction: column; translate: 0; transform-origin: var(--edge) 1.9rem }
+header { display: flex; justify-content: space-between; padding: 1.125rem var(--edge); font-weight: 600; font-size: 1.0625rem }
+nav, footer { display: flex; gap: 1.5rem }
+h1 { margin-block: auto; padding: 0 var(--edge); font-size: min(calc((100vw - 2 * var(--edge)) / 4.12), 31.5svh); line-height: 1.15 }
+h1 .patch { --tilt: -3deg; left: -.08em; top: .35em; height: .97em; width: calc(100% + .2em); justify-content: center; padding-bottom: .14em; letter-spacing: 0 }
+.foot { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 1rem 3rem; padding: 0 var(--edge) 1.5rem }
+.foot p { font-size: clamp(1.25rem, 2.2vw, 1.75rem); line-height: 1.25; max-width: 15.75em; text-wrap: balance }
 
-dl { display: grid; gap: 0 clamp(2rem, 4vw, 5rem); margin: clamp(1.75rem, 5svh, 3.5rem) 0 0 }
-@media (min-width: 40rem) { dl { grid-template-columns: 1fr 1fr } }
-@media (min-width: 80rem) { dl { grid-template-columns: repeat(4, 1fr) } }
-dl div { padding-block: 1.25rem 2rem; border-top: 1px solid var(--site) }
-dt { font-size: 1.25rem; letter-spacing: -.01em }
-dd { margin-top: .25rem }
+.get { display: grid; grid-template-columns: auto 1fr; justify-items: start; align-items: center; column-gap: 1em; font-size: clamp(1.0625rem, 1.5vw, 1.25rem); white-space: nowrap }
+/* "Copied" takes the button's own place, so nothing moves */
+.get :is(button, span) { grid-area: 1 / 2 }
+.get span { font-weight: 600; pointer-events: none }
+.get button:has(+ span:not(:empty)) { color: transparent; outline-color: #000 }
+button {
+  font: 600 1em/1.5 'Albert Sans', system-ui, sans-serif; color: inherit; background: none; border: 0; padding: .4em 0; min-width: 24px;
+  cursor: pointer; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .25em; touch-action: manipulation; transition: scale .14s var(--out)
+}
+button:active { scale: .96 }
+@media (hover: hover) and (pointer: fine) { button:hover { text-decoration-thickness: 2px } }
 
-.last { padding-top: clamp(6rem, 22svh, 14rem) }
-.last > code { display: block; padding-inline: var(--edge); font-size: min(7.6vw, 11rem); line-height: 1.15; letter-spacing: -.02em; color: var(--thread); white-space: nowrap }
-footer { padding: clamp(4rem, 14svh, 8rem) var(--edge) 2rem }
-footer nav { flex-wrap: wrap; gap: .5rem 1.75rem; color: var(--soft) }
-footer a { padding-block: .25rem }
+html:not(.play) :is([data-copy], #break) { pointer-events: none; text-decoration: none }
+html:not(.play) [data-copy] { display: none }
+
+/* The one bad line of CSS */
+.line {
+  position: absolute; left: var(--edge); bottom: 6.25rem; display: none; gap: 1.5em; align-items: baseline;
+  background: #000; color: #fff; padding: .55em .85em; font-size: clamp(1rem, 1.5vw, 1.25rem); white-space: nowrap
+}
+.line b { font-weight: 400; box-shadow: 0 .18em 0 -.06em #fff }
+.line span { display: grid }
+.line i { grid-area: 1 / 1; font-style: normal; font-weight: 600 }
+.line i:last-child, .line.saved i:first-child { visibility: hidden }
+.line.saved i:last-child { visibility: visible }
+@media (prefers-reduced-motion: no-preference) { .play .line { display: flex } }
+.play .line.gone { display: none }
+
+/* Save. Publish. Refresh. Pray. */
+section { padding: 30svh var(--edge) 0; overflow-x: clip }
+section p { font-size: clamp(1.125rem, 1.7vw, 1.375rem); text-wrap: balance }
+#see { font-size: min(18.5vw, 21svh) }
+#see .patch { --tilt: -3deg; left: calc(var(--edge) * -1 - 3vw); top: .06em; height: 2.94em; width: 106vw; padding-left: calc(var(--edge) + 3vw); font-stretch: 75% }
+#see .patch b { font-size: 2.4em; line-height: .84; padding-bottom: .06em }
+.pray p { margin-top: clamp(2.5rem, 7vw, 5rem) }
+
+/* Take one piece out. Put yours in. */
+.swap p { margin-top: clamp(2.5rem, 6vw, 4.5rem) }
+.swap p + p { margin-top: clamp(2rem, 4vw, 3rem) }
+.swap code { display: block; font-size: clamp(1.1875rem, 3vw, 2.25rem); line-height: 1.35 }
+ol { list-style: none; counter-reset: n; padding: 0; margin-top: clamp(1.5rem, 4vw, 3rem); font-size: clamp(2.375rem, 8.4vw, 7rem); line-height: 1.14; letter-spacing: -.035em }
+li { position: relative; counter-increment: n; white-space: nowrap }
+li::before { content: counter(n); display: inline-block; width: 1.05em }
+li > span { display: inline-block; translate: 0 }
+li .patch { --tilt: -1deg; left: calc(var(--edge) * -1 - 3vw); width: 106vw; padding-left: calc(var(--edge) + 3vw); top: -.03em; height: 1.2em; letter-spacing: 0 }
+li .patch::before { content: counter(n); width: 1.05em }
+li .patch b { font-size: .8em; font-stretch: 110% }
+.play #pieces.on li > span { visibility: hidden }
+
+/* What it won't do, and the way in */
+.limits h2:not(:first-child) { margin-top: clamp(3.5rem, 9vw, 7.5rem) }
+.limits p { margin-top: clamp(.75rem, 2vw, 1.5rem) }
+.last { transform-origin: var(--edge) 31svh }
+#break { display: inline-block; font: inherit; letter-spacing: inherit; line-height: inherit; padding: 0; text-decoration-thickness: .035em; text-underline-offset: .12em }
+@media (hover: hover) and (pointer: fine) { #break:hover { text-decoration-thickness: .06em } }
+.end .get { margin-top: clamp(2rem, 5vw, 4rem); font-size: clamp(1.1875rem, 3vw, 2.25rem) }
+.end p { margin-top: .5rem }
+footer { padding: 26svh var(--edge) 1.5rem; font-weight: 600 }
+
+@media (max-width: 49.99rem) { .foot { flex-direction: column-reverse; align-items: start } .line { bottom: 11rem } }
+@media (max-height: 30rem) { h1 { font-size: min(calc((100vw - 2 * var(--edge)) / 4.12), 28svh) } .line { left: auto; right: var(--edge); bottom: auto; top: calc(100svh - 4rem) } }
+@media (max-height: 30rem) and (min-width: 50rem) { .line { top: calc(100svh - 9rem) } }
